@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="login-container">
+    <div class="login-card">
+        <div class="login-header">
+            <div class="logo">
+                <i class="fas fa-desktop"></i>
+                <h1>RustDesk Manager</h1>
+            </div>
+            <p class="subtitle">Управление учетными данными для подключения</p>
+        </div>
+        
+        <form id="loginForm" class="login-form">
+            <div class="input-group">
+                <label for="username">
+                    <i class="fas fa-user"></i>
+                    Имя пользователя
+                </label>
+                <input type="text" id="username" name="username" required>
+            </div>
+            
+            <div class="input-group">
+                <label for="password">
+                    <i class="fas fa-lock"></i>
+                    Пароль
+                </label>
+                <input type="password" id="password" name="password" required>
+            </div>
+            
+            <button type="submit" class="btn-login">
+                <i class="fas fa-sign-in-alt"></i>
+                Войти
+            </button>
+            
+            <div class="login-footer">
+                <p>Только для сотрудников компании</p>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

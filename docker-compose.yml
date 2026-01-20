@@ -1,0 +1,18 @@
+services:
+  app:
+    build: .
+    container_name: rustdesk_app
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./app:/app
+      - ./data:/data
+    environment:
+      DATABASE_URL: sqlite:///./rustdesk.db
+      SECRET_KEY: your-secret-key-change-this-in-production-123456
+    command: >
+      sh -c "
+        echo 'Запуск приложения...' &&
+        python init_db.py &&
+        uvicorn app.main:app --host 0.0.0.0 --port 8000
+      "

@@ -1,0 +1,618 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="create-user-page">
+    <div class="page-header">
+        <a href="/admin" class="back-btn">
+            <i class="fas fa-arrow-left"></i>
+            Назад к списку
+        </a>
+        <h1><i class="fas fa-user-plus"></i> Создание пользователя</h1>
+        <p>Заполните форму для создания нового пользователя системы</p>
+    </div>
+
+    <div class="create-user-form-container">
+        <form id="createUserForm" class="form-card">
+            <div class="form-section">
+                <h3><i class="fas fa-user-circle"></i> Основная информация</h3>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="username">
+                            <i class="fas fa-user"></i>
+                            Имя пользователя *
+                        </label>
+                        <input type="text" id="username" name="username" required 
+                               placeholder="Только латинские буквы и цифры">
+                        <small class="form-hint">Будет использоваться для входа в систему</small>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="email">
+                            <i class="fas fa-envelope"></i>
+                            Email адрес *
+                        </label>
+                        <input type="email" id="email" name="email" required 
+                               placeholder="user@company.com">
+                        <small class="form-hint">Рабочий email сотрудника</small>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="full_name">
+                        <i class="fas fa-id-card"></i>
+                        Полное имя *
+                    </label>
+                    <input type="text" id="full_name" name="full_name" required 
+                           placeholder="Фамилия Имя Отчество">
+                </div>
+            </div>
+
+            <div class="form-section">
+                <h3><i class="fas fa-shield-alt"></i> Безопасность</h3>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="password">
+                            <i class="fas fa-lock"></i>
+                            Пароль *
+                        </label>
+                        <input type="password" id="password" name="password" required 
+                               placeholder="Минимум 8 символов">
+                        <div class="password-strength">
+                            <span class="strength-bar"></span>
+                            <span class="strength-bar"></span>
+                            <span class="strength-bar"></span>
+                            <span class="strength-bar"></span>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="confirm_password">
+                            <i class="fas fa-lock"></i>
+                            Подтверждение пароля *
+                        </label>
+                        <input type="password" id="confirm_password" name="confirm_password" required 
+                               placeholder="Повторите пароль">
+                        <small class="form-hint" id="password-match"></small>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label class="checkbox-group">
+                        <input type="checkbox" id="generate_password" name="generate_password">
+                        <span class="checkbox-custom"></span>
+                        <span class="checkbox-label">
+                            <i class="fas fa-key"></i>
+                            Сгенерировать случайный пароль
+                        </span>
+                    </label>
+                </div>
+            </div>
+
+            <div class="form-section">
+                <h3><i class="fas fa-user-tag"></i> Права доступа</h3>
+                
+                <div class="form-group">
+                    <label class="radio-group">
+                        <input type="radio" id="role_user" name="role" value="user" checked>
+                        <span class="radio-custom"></span>
+                        <span class="radio-label">
+                            <i class="fas fa-user"></i>
+                            <div>
+                                <strong>Обычный пользователь</strong>
+                                <small>Может просматривать только свои учетные данные</small>
+                            </div>
+                        </span>
+                    </label>
+                    
+                    <label class="radio-group">
+                        <input type="radio" id="role_admin" name="role" value="admin">
+                        <span class="radio-custom"></span>
+                        <span class="radio-label">
+                            <i class="fas fa-user-shield"></i>
+                            <div>
+                                <strong>Администратор</strong>
+                                <small>Полный доступ ко всем функциям системы</small>
+                            </div>
+                        </span>
+                    </label>
+                </div>
+            </div>
+
+            <div class="form-section">
+                <h3><i class="fas fa-user-check"></i> Начальные настройки</h3>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="checkbox-group">
+                            <input type="checkbox" id="send_welcome_email" name="send_welcome_email" checked>
+                            <span class="checkbox-custom"></span>
+                            <span class="checkbox-label">
+                                <i class="fas fa-paper-plane"></i>
+                                Отправить приветственное письмо
+                            </span>
+                        </label>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="checkbox-group">
+                            <input type="checkbox" id="require_password_change" name="require_password_change">
+                            <span class="checkbox-custom"></span>
+                            <span class="checkbox-label">
+                                <i class="fas fa-exclamation-circle"></i>
+                                Требовать смены пароля при первом входе
+                            </span>
+                        </label>
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-actions">
+                <button type="button" class="btn btn-secondary" onclick="window.history.back()">
+                    <i class="fas fa-times"></i>
+                    Отмена
+                </button>
+                
+                <button type="button" class="btn btn-warning" id="resetForm">
+                    <i class="fas fa-redo"></i>
+                    Очистить форму
+                </button>
+                
+                <button type="submit" class="btn btn-primary">
+                    <i class="fas fa-user-plus"></i>
+                    Создать пользователя
+                </button>
+            </div>
+        </form>
+        
+        <div class="form-sidebar">
+            <div class="sidebar-card">
+                <h3><i class="fas fa-lightbulb"></i> Советы</h3>
+                <ul class="tips-list">
+                    <li><i class="fas fa-check-circle"></i> Используйте понятные имена пользователей</li>
+                    <li><i class="fas fa-check-circle"></i> Пароль должен быть сложным и уникальным</li>
+                    <li><i class="fas fa-check-circle"></i> Назначайте администраторов только доверенным лицам</li>
+                    <li><i class="fas fa-check-circle"></i> Всегда отправляйте приветственное письмо</li>
+                </ul>
+            </div>
+            
+            <div class="sidebar-card">
+                <h3><i class="fas fa-history"></i> Последние пользователи</h3>
+                <div class="recent-users">
+                    {% if recent_users %}
+                        {% for user in recent_users[:3] %}
+                        <div class="recent-user">
+                            <div class="user-avatar">
+                                {{ user.full_name[0] if user.full_name else user.username[0] }}
+                            </div>
+                            <div>
+                                <strong>{{ user.username }}</strong>
+                                <small>{{ user.created_at.strftime('%d.%m.%Y') }}</small>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    {% else %}
+                        <p class="no-data">Нет недавних пользователей</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.create-user-page {
+    padding: 30px;
+}
+
+.page-header {
+    margin-bottom: 40px;
+}
+
+.back-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: #4361ee;
+    text-decoration: none;
+    margin-bottom: 20px;
+    padding: 10px 15px;
+    border-radius: 8px;
+    background: rgba(67, 97, 238, 0.1);
+    transition: all 0.3s ease;
+}
+
+.back-btn:hover {
+    background: rgba(67, 97, 238, 0.2);
+}
+
+.create-user-form-container {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: 30px;
+}
+
+.form-card {
+    background: white;
+    border-radius: 16px;
+    padding: 40px;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+}
+
+.form-section {
+    margin-bottom: 40px;
+    padding-bottom: 30px;
+    border-bottom: 2px solid #f0f2f5;
+}
+
+.form-section:last-child {
+    border-bottom: none;
+}
+
+.form-section h3 {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 25px;
+    color: #2d3748;
+}
+
+.form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 25px;
+    margin-bottom: 20px;
+}
+
+.form-group {
+    margin-bottom: 25px;
+}
+
+.form-group label {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 10px;
+    font-weight: 600;
+    color: #4a5568;
+}
+
+.form-hint {
+    display: block;
+    margin-top: 5px;
+    color: #718096;
+    font-size: 13px;
+}
+
+.form-hint.error {
+    color: #f72585;
+}
+
+.form-hint.success {
+    color: #4cc9f0;
+}
+
+.password-strength {
+    display: flex;
+    gap: 5px;
+    margin-top: 10px;
+}
+
+.strength-bar {
+    flex: 1;
+    height: 4px;
+    background: #e2e8f0;
+    border-radius: 2px;
+}
+
+.checkbox-group, .radio-group {
+    display: flex;
+    align-items: flex-start;
+    gap: 15px;
+    cursor: pointer;
+    padding: 15px;
+    border-radius: 10px;
+    border: 2px solid #e2e8f0;
+    transition: all 0.3s ease;
+    margin-bottom: 10px;
+}
+
+.checkbox-group:hover, .radio-group:hover {
+    border-color: #4361ee;
+    background: rgba(67, 97, 238, 0.05);
+}
+
+.checkbox-group input, .radio-group input {
+    margin-top: 3px;
+}
+
+.radio-label, .checkbox-label {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-weight: 500;
+}
+
+.radio-label div, .checkbox-label div {
+    display: flex;
+    flex-direction: column;
+}
+
+.radio-label small, .checkbox-label small {
+    font-weight: normal;
+    color: #718096;
+    font-size: 13px;
+    margin-top: 3px;
+}
+
+.form-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 15px;
+    padding-top: 30px;
+    border-top: 2px solid #f0f2f5;
+}
+
+.sidebar-card {
+    background: white;
+    border-radius: 16px;
+    padding: 30px;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+    margin-bottom: 30px;
+}
+
+.sidebar-card h3 {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 20px;
+    color: #2d3748;
+}
+
+.tips-list {
+    list-style: none;
+    padding: 0;
+}
+
+.tips-list li {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    margin-bottom: 15px;
+    color: #4a5568;
+}
+
+.tips-list i {
+    color: #4cc9f0;
+    margin-top: 3px;
+}
+
+.recent-users {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+.recent-user {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    padding: 15px;
+    border-radius: 10px;
+    background: #f8f9fa;
+}
+
+.user-avatar {
+    width: 40px;
+    height: 40px;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: bold;
+}
+
+.recent-user div {
+    display: flex;
+    flex-direction: column;
+}
+
+.recent-user small {
+    color: #718096;
+    font-size: 12px;
+}
+
+.no-data {
+    text-align: center;
+    color: #a0aec0;
+    font-style: italic;
+    padding: 20px;
+}
+
+input, textarea {
+    width: 100%;
+    padding: 15px;
+    border: 2px solid #e2e8f0;
+    border-radius: 10px;
+    font-size: 16px;
+    transition: all 0.3s ease;
+    font-family: 'Inter', sans-serif;
+}
+
+input:focus, textarea:focus {
+    outline: none;
+    border-color: #4361ee;
+    box-shadow: 0 0 0 3px rgba(67, 97, 238, 0.1);
+}
+
+.btn {
+    padding: 14px 28px;
+    border-radius: 10px;
+    border: none;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 15px;
+}
+
+.btn-primary {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+}
+
+.btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 25px rgba(102, 126, 234, 0.4);
+}
+
+.btn-secondary {
+    background: #e2e8f0;
+    color: #4a5568;
+}
+
+.btn-secondary:hover {
+    background: #cbd5e0;
+}
+
+.btn-warning {
+    background: #f8961e;
+    color: white;
+}
+
+.btn-warning:hover {
+    background: #e68a1a;
+}
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const form = document.getElementById('createUserForm');
+    const passwordInput = document.getElementById('password');
+    const confirmPasswordInput = document.getElementById('confirmPassword');
+    const generatePasswordCheckbox = document.getElementById('generate_password');
+    const passwordMatchHint = document.getElementById('password-match');
+    const strengthBars = document.querySelectorAll('.strength-bar');
+    const resetButton = document.getElementById('resetForm');
+
+    // Password strength indicator
+    passwordInput.addEventListener('input', function() {
+        const password = this.value;
+        let strength = 0;
+        
+        if (password.length >= 8) strength++;
+        if (/[A-Z]/.test(password)) strength++;
+        if (/[0-9]/.test(password)) strength++;
+        if (/[^A-Za-z0-9]/.test(password)) strength++;
+        
+        strengthBars.forEach((bar, index) => {
+            bar.style.backgroundColor = index < strength ? getStrengthColor(strength) : '#e2e8f0';
+        });
+    });
+
+    // Password confirmation check
+    confirmPasswordInput.addEventListener('input', function() {
+        if (passwordInput.value !== this.value) {
+            passwordMatchHint.textContent = 'Пароли не совпадают';
+            passwordMatchHint.className = 'form-hint error';
+        } else {
+            passwordMatchHint.textContent = 'Пароли совпадают';
+            passwordMatchHint.className = 'form-hint success';
+        }
+    });
+
+    // Generate random password
+    generatePasswordCheckbox.addEventListener('change', function() {
+        if (this.checked) {
+            const randomPassword = generatePassword(12);
+            passwordInput.value = randomPassword;
+            confirmPasswordInput.value = randomPassword;
+            passwordInput.dispatchEvent(new Event('input'));
+            confirmPasswordInput.dispatchEvent(new Event('input'));
+        }
+    });
+
+    // Reset form
+    resetButton.addEventListener('click', function() {
+        if (confirm('Очистить все поля формы?')) {
+            form.reset();
+            strengthBars.forEach(bar => {
+                bar.style.backgroundColor = '#e2e8f0';
+            });
+            passwordMatchHint.textContent = '';
+            passwordMatchHint.className = 'form-hint';
+        }
+    });
+
+    // Form submission
+    form.addEventListener('submit', async function(e) {
+        e.preventDefault();
+        
+        if (passwordInput.value !== confirmPasswordInput.value) {
+            rustDeskManager.showToast('Пароли не совпадают', 'error');
+            return;
+        }
+        
+        if (passwordInput.value.length < 8) {
+            rustDeskManager.showToast('Пароль должен быть минимум 8 символов', 'error');
+            return;
+        }
+        
+        const formData = {
+            username: document.getElementById('username').value,
+            email: document.getElementById('email').value,
+            full_name: document.getElementById('full_name').value,
+            password: passwordInput.value,
+            is_admin: document.getElementById('role_admin').checked
+        };
+        
+        try {
+            const response = await fetch('/api/users', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify(formData)
+            });
+            
+            if (response.ok) {
+                rustDeskManager.showToast('Пользователь успешно создан', 'success');
+                setTimeout(() => {
+                    window.location.href = '/admin';
+                }, 1500);
+            } else {
+                const error = await response.json();
+                rustDeskManager.showToast(error.detail || 'Ошибка создания пользователя', 'error');
+            }
+        } catch (error) {
+            rustDeskManager.showToast('Ошибка соединения', 'error');
+        }
+    });
+
+    // Helper functions
+    function getStrengthColor(strength) {
+        switch(strength) {
+            case 1: return '#f72585';
+            case 2: return '#f8961e';
+            case 3: return '#4cc9f0';
+            case 4: return '#4ade80';
+            default: return '#e2e8f0';
+        }
+    }
+    
+    function generatePassword(length) {
+        const charset = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789!@#$%^&*';
+        let password = '';
+        for (let i = 0; i < length; i++) {
+            password += charset.charAt(Math.floor(Math.random() * charset.length));
+        }
+        return password;
+    }
+});
+</script>
+{% endblock %}

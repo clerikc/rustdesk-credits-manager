@@ -1,0 +1,303 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="admin-panel">
+    <div class="admin-header">
+        <div>
+            <h1><i class="fas fa-cog"></i> Панель администратора</h1>
+            <p class="admin-subtitle">Управление пользователями и правами доступа</p>
+        </div>
+        <div class="admin-actions">
+            <a href="/dashboard" class="btn btn-secondary">
+                <i class="fas fa-arrow-left"></i>
+                Назад к панели
+            </a>
+            <button onclick="rustDeskManager.showModal('createUserModal')" class="btn btn-primary">
+                <i class="fas fa-user-plus"></i>
+                Добавить пользователя
+            </button>
+            <button id="logoutBtn" class="btn btn-danger">
+                <i class="fas fa-sign-out-alt"></i>
+                Выйти
+            </button>
+        </div>
+    </div>
+
+    <div class="admin-content">
+        <div class="stats-cards">
+            <div class="stat-card admin-stat">
+                <i class="fas fa-users"></i>
+                <div>
+                    <h3>Всего пользователей</h3>
+                    <p>{{ users|length }}</p>
+                </div>
+            </div>
+            <div class="stat-card admin-stat">
+                <i class="fas fa-user-shield"></i>
+                <div>
+                    <h3>Администраторов</h3>
+                    <p>{{ users|selectattr('is_admin')|list|length }}</p>
+                </div>
+            </div>
+            <div class="stat-card admin-stat">
+                <i class="fas fa-user-check"></i>
+                <div>
+                    <h3>Активных</h3>
+                    <p>{{ users|selectattr('is_active')|list|length }}</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="users-table-container">
+            <h2><i class="fas fa-list"></i> Список пользователей</h2>
+            
+            <div class="table-responsive">
+                <table class="users-table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Имя пользователя</th>
+                            <th>Полное имя</th>
+                            <th>Email</th>
+                            <th>Роль</th>
+                            <th>Статус</th>
+                            <th>Дата регистрации</th>
+                            <th>Действия</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for user in users %}
+                        <tr>
+                            <td>{{ user.id }}</td>
+                            <td>
+                                <strong>{{ user.username }}</strong>
+                                {% if user.id == current_user.id %}
+                                <span class="badge-you">Вы</span>
+                                {% endif %}
+                            </td>
+                            <td>{{ user.full_name or "Не указано" }}</td>
+                            <td>{{ user.email }}</td>
+                            <td>
+                                <span class="role-badge {{ 'badge-admin' if user.is_admin else 'badge-user' }}">
+                                    {{ 'Администратор' if user.is_admin else 'Пользователь' }}
+                                </span>
+                            </td>
+                            <td>
+                                <span class="status-badge {{ 'status-active' if user.is_active else 'status-inactive' }}">
+                                    {{ 'Активен' if user.is_active else 'Не активен' }}
+                                </span>
+                            </td>
+                            <td>{{ user.created_at.strftime('%d.%m.%Y %H:%M') }}</td>
+                            <td>
+                                <div class="action-buttons">
+                                    <button onclick="toggleAdmin({{ user.id }}, {{ user.is_admin|lower }})" 
+                                            class="btn-action {{ 'btn-warning' if user.is_admin else 'btn-success' }}"
+                                            title="{{ 'Снять админа' if user.is_admin else 'Назначить админом' }}"
+                                            {% if user.id == current_user.id %}disabled{% endif %}>
+                                        <i class="fas {{ 'fa-user-shield' if user.is_admin else 'fa-user' }}"></i>
+                                    </button>
+                                    
+                                    <button onclick="toggleStatus({{ user.id }}, {{ user.is_active|lower }})" 
+                                            class="btn-action {{ 'btn-danger' if user.is_active else 'btn-success' }}"
+                                            title="{{ 'Деактивировать' if user.is_active else 'Активировать' }}"
+                                            {% if user.id == current_user.id %}disabled{% endif %}>
+                                        <i class="fas {{ 'fa-user-slash' if user.is_active else 'fa-user-check' }}"></i>
+                                    </button>
+                                    
+                                    <a href="/user/{{ user.id }}/credentials" class="btn-action btn-info" title="Учетные данные">
+                                        <i class="fas fa-key"></i>
+                                    </a>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Create User Modal -->
+<div id="createUserModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h2><i class="fas fa-user-plus"></i> Создать нового пользователя</h2>
+            <button class="close-modal">&times;</button>
+        </div>
+        <form id="createUserForm" class="modal-form">
+            <div class="input-group">
+                <label for="new_username">
+                    <i class="fas fa-user"></i>
+                    Имя пользователя *
+                </label>
+                <input type="text" id="new_username" name="username" required 
+                       placeholder="Например: ivanov">
+            </div>
+            
+            <div class="input-group">
+                <label for="new_email">
+                    <i class="fas fa-envelope"></i>
+                    Email адрес *
+                </label>
+                <input type="email" id="new_email" name="email" required 
+                       placeholder="ivanov@company.com">
+            </div>
+            
+            <div class="input-group">
+                <label for="new_full_name">
+                    <i class="fas fa-id-card"></i>
+                    Полное имя *
+                </label>
+                <input type="text" id="new_full_name" name="full_name" required 
+                       placeholder="Иванов Иван Иванович">
+            </div>
+            
+            <div class="input-group">
+                <label for="new_password">
+                    <i class="fas fa-lock"></i>
+                    Пароль *
+                </label>
+                <input type="password" id="new_password" name="password" required 
+                       placeholder="Минимум 8 символов">
+                <small class="form-help">Пароль будет надежно зашифрован</small>
+            </div>
+            
+            <div class="input-group">
+                <label for="confirm_password">
+                    <i class="fas fa-lock"></i>
+                    Подтверждение пароля *
+                </label>
+                <input type="password" id="confirm_password" name="confirm_password" required 
+                       placeholder="Повторите пароль">
+            </div>
+            
+            <div class="input-group">
+                <label class="checkbox-label">
+                    <input type="checkbox" id="is_admin" name="is_admin">
+                    <i class="fas fa-user-shield"></i>
+                    Назначить администратором
+                </label>
+                <small class="form-help">Администраторы имеют полный доступ к системе</small>
+            </div>
+            
+            <div class="modal-actions">
+                <button type="button" class="btn btn-secondary close-modal">
+                    <i class="fas fa-times"></i>
+                    Отмена
+                </button>
+                <button type="submit" class="btn btn-primary">
+                    <i class="fas fa-save"></i>
+                    Создать пользователя
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<style>
+.badge-you {
+    background: #ffd166;
+    color: #000;
+    padding: 2px 8px;
+    border-radius: 10px;
+    font-size: 11px;
+    margin-left: 5px;
+}
+
+.btn-action {
+    padding: 8px 12px;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    margin-right: 5px;
+}
+
+.btn-action:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.btn-action:hover:not(:disabled) {
+    transform: translateY(-2px);
+}
+
+.btn-success { background: #4cc9f0; color: white; }
+.btn-danger { background: #f72585; color: white; }
+.btn-warning { background: #f8961e; color: white; }
+.btn-info { background: #4361ee; color: white; }
+
+.form-help {
+    color: #6c757d;
+    font-size: 12px;
+    margin-top: 5px;
+}
+
+.checkbox-label {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    cursor: pointer;
+}
+
+.admin-stat {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+}
+
+.admin-stat i {
+    font-size: 32px;
+}
+</style>
+
+<script>
+async function toggleAdmin(userId, isCurrentlyAdmin) {
+    if (!confirm(`Вы уверены, что хотите ${isCurrentlyAdmin ? 'снять' : 'назначить'} права администратора?`)) {
+        return;
+    }
+    
+    try {
+        const response = await fetch(`/api/users/${userId}/toggle-admin`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            }
+        });
+        
+        if (response.ok) {
+            rustDeskManager.showToast('Права обновлены', 'success');
+            setTimeout(() => location.reload(), 1000);
+        } else {
+            rustDeskManager.showToast('Ошибка обновления', 'error');
+        }
+    } catch (error) {
+        rustDeskManager.showToast('Ошибка соединения', 'error');
+    }
+}
+
+async function toggleStatus(userId, isCurrentlyActive) {
+    if (!confirm(`Вы уверены, что хотите ${isCurrentlyActive ? 'деактивировать' : 'активировать'} пользователя?`)) {
+        return;
+    }
+    
+    try {
+        const response = await fetch(`/api/users/${userId}/toggle-status`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            }
+        });
+        
+        if (response.ok) {
+            rustDeskManager.showToast('Статус обновлен', 'success');
+            setTimeout(() => location.reload(), 1000);
+        } else {
+            rustDeskManager.showToast('Ошибка обновления', 'error');
+        }
+    } catch (error) {
+        rustDeskManager.showToast('Ошибка соединения', 'error');
+    }
+}
+</script>
+{% endblock %}

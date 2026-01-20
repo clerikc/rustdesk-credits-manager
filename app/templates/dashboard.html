@@ -1,0 +1,166 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="dashboard">
+    <div class="dashboard-header">
+        <div class="user-info">
+            <div class="user-welcome">
+                <h2>Добро пожаловать, {{ user.full_name }}!</h2>
+                <p class="user-email">{{ user.email }}</p>
+                {% if user.is_admin %}
+                <span class="role-badge badge-admin">Администратор</span>
+                {% else %}
+                <span class="role-badge badge-user">Пользователь</span>
+                {% endif %}
+            </div>
+            <div class="user-actions">
+                <button id="logoutBtn" class="btn btn-danger">
+                    <i class="fas fa-sign-out-alt"></i>
+                    Выйти
+                </button>
+                {% if user.is_admin %}
+                <a href="/admin" class="btn btn-primary">
+                    <i class="fas fa-cog"></i>
+                    Панель администратора
+                </a>
+                {% endif %}
+            </div>
+        </div>
+        
+        <div class="dashboard-stats">
+            <div class="stat-card">
+                <i class="fas fa-key"></i>
+                <div>
+                    <h3>Ваши учетные данные</h3>
+                    <p>Всего доступов: {{ credentials|length }}</p>
+                </div>
+            </div>
+            <div class="stat-card">
+                <i class="fas fa-shield-alt"></i>
+                <div>
+                    <h3>Безопасность</h3>
+                    <p>Данные защищены</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="dashboard-content">
+        <div class="content-header">
+            <h2><i class="fas fa-list"></i> Ваши учетные данные RustDesk</h2>
+            <p class="content-subtitle">Используйте эти данные для подключения к удаленному рабочему столу</p>
+        </div>
+
+        {% if credentials %}
+        <div class="credentials-grid">
+            {% for credential in credentials %}
+            <div class="credential-card">
+                <div class="credential-header">
+                    <h3 class="credential-title">Доступ #{{ credential.id }}</h3>
+                    <span class="credential-status status-{{ 'active' if credential.is_active else 'inactive' }}">
+                        {{ 'Активен' if credential.is_active else 'Не активен' }}
+                    </span>
+                </div>
+                
+                <div class="credential-info">
+                    <div class="info-group">
+                        <span class="info-label">Адрес сервера</span>
+                        <div class="info-value">{{ credential.rustdesk_address }}</div>
+                        <button class="copy-btn" data-copy="{{ credential.rustdesk_address }}">
+                            <i class="fas fa-copy"></i>
+                            Скопировать адрес
+                        </button>
+                    </div>
+                    
+                    <div class="info-group">
+                        <span class="info-label">Пароль для подключения</span>
+                        <div class="info-value">{{ credential.rustdesk_password }}</div>
+                        <button class="copy-btn" data-copy="{{ credential.rustdesk_password }}">
+                            <i class="fas fa-copy"></i>
+                            Скопировать пароль
+                        </button>
+                    </div>
+                    
+                    {% if credential.description %}
+                    <div class="info-group">
+                        <span class="info-label">Описание</span>
+                        <p class="info-description">{{ credential.description }}</p>
+                    </div>
+                    {% endif %}
+                    
+                    <div class="credential-footer">
+                        <div class="credential-meta">
+                            <span class="meta-item">
+                                <i class="fas fa-calendar"></i>
+                                Создан: {{ credential.created_at.strftime('%d.%m.%Y') }}
+                            </span>
+                            {% if credential.updated_at %}
+                            <span class="meta-item">
+                                <i class="fas fa-sync"></i>
+                                Обновлен: {{ credential.updated_at.strftime('%d.%m.%Y') }}
+                            </span>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="empty-state">
+            <i class="fas fa-key fa-3x"></i>
+            <h3>У вас пока нет учетных данных</h3>
+            <p>Обратитесь к администратору для получения доступа</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<div id="createCredentialModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h2><i class="fas fa-plus-circle"></i> Добавить новые учетные данные</h2>
+            <button class="close-modal">&times;</button>
+        </div>
+        <form id="createCredentialForm" class="modal-form">
+            <div class="input-group">
+                <label for="rustdesk_address">
+                    <i class="fas fa-server"></i>
+                    Адрес сервера RustDesk
+                </label>
+                <input type="text" id="rustdesk_address" name="rustdesk_address" required 
+                       placeholder="например: rustdesk.company.com">
+            </div>
+            
+            <div class="input-group">
+                <label for="rustdesk_password">
+                    <i class="fas fa-lock"></i>
+                    Пароль для подключения
+                </label>
+                <input type="text" id="rustdesk_password" name="rustdesk_password" required 
+                       placeholder="Введите пароль">
+            </div>
+            
+            <div class="input-group">
+                <label for="description">
+                    <i class="fas fa-file-alt"></i>
+                    Описание (необязательно)
+                </label>
+                <textarea id="description" name="description" rows="3" 
+                          placeholder="Например: Основной сервер для разработчиков"></textarea>
+            </div>
+            
+            <div class="modal-actions">
+                <button type="button" class="btn btn-secondary close-modal">
+                    <i class="fas fa-times"></i>
+                    Отмена
+                </button>
+                <button type="submit" class="btn btn-primary">
+                    <i class="fas fa-save"></i>
+                    Сохранить
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
